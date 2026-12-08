@@ -6,7 +6,7 @@ export default async ({ req, res, error }) => {
     const p = typeof req.body === 'string' && req.body ? JSON.parse(req.body) : (req.body || {});
     const client = new Client().setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
       .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
-      .setKey(process.env.APPWRITE_API_KEY || req.headers['x-appwrite-key']);
+      .setKey(req.headers['x-appwrite-key'] || process.env.APPWRITE_API_KEY);
     const users = new Users(client);
 
     const caller = req.headers['x-appwrite-user-id'];
