@@ -8,7 +8,7 @@ export default async ({ req, res, log, error }) => {
   const t = req.bodyJson || {};
   if (!t.roomNumber) return res.json({ ok: false });
   const client = new Client().setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
-    .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID).setKey(process.env.APPWRITE_API_KEY || req.headers['x-appwrite-key']);
+    .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID).setKey(req.headers['x-appwrite-key'] || process.env.APPWRITE_API_KEY);
   const depts = String(t.departments || '').split(',').map(x => x.trim().toLowerCase());
   const to = (await new Users(client).list([Query.limit(100)])).users
     .filter(u => u.status !== false && u.email && (u.labels.includes('admin') || u.labels.includes('manager') || depts.some(d => u.labels.includes(d))))
