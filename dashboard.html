@@ -141,7 +141,8 @@ async function start(){
   const u = await acc.get(), labels = u.labels || [];
   isAdmin = labels.includes(C.adminLabel); me = {id:u.$id, name:u.name || u.email, labels};
   tickets = (await db.listDocuments(DB,C.ticketsCollectionId,[Query.orderDesc('$createdAt'),Query.limit(200)])).documents;
-  if(isAdmin) staff = (await api({action:'list'})).users;
+  if(isAdmin){ try{ staff = (await api({action:'list'})).users; }
+    catch(x){ staff = []; console.error(x); setTimeout(()=>toast('Users list unavailable: ' + x.message), 600); } }
   if(!localStorage.getItem('seen')){ tickets.forEach(t=>seen.add(t.$id)); localStorage.setItem('seen', JSON.stringify([...seen])); }
   $('#login').hidden = true; $('#app').hidden = false;
   $('#who1').textContent = me.name; $('#role1').textContent = isAdmin ? 'Admin' : 'Staff · ' + (labels.filter(l=>l!=='staff').join(', ')||'all');
