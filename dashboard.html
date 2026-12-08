@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@15.0.0"></script>
 <script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--or:#E8622A;--od:#C94A14;--gold:#E8C91A;--ol:#98C13A;--ink:#2B2622;--mu:#6B635C;--ln:#E9E3DC;--tint:#FFF8F2}
 *{box-sizing:border-box}body{margin:0;font-family:"Nunito Sans",system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.45}
@@ -60,9 +61,15 @@ table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}td,th{
 .flag{font-size:.72rem;font-weight:700;color:#fff;border-radius:6px;padding:1px 7px}.flag.r{background:#C62828}.flag.o{background:#E8622A}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px}
 .alert{background:#FDECEA;border:1.5px solid #C62828;color:#8a1b13;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-weight:600}
+.qrgrid,.qrsheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.qcard{border:2px solid var(--or);border-radius:16px;padding:16px;text-align:center;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.qcard>img{height:48px;width:auto}.qsub{color:var(--mu);font-size:.8rem;margin:2px 0 8px}
+.qroom{display:inline-block;background:var(--or);color:#fff;font-weight:700;border-radius:99px;padding:3px 16px;margin-bottom:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qimg{display:flex;justify-content:center}.qimg img,.qimg canvas{max-width:100%}
+.qtxt{font-weight:700;margin-top:8px}.qurl{font-size:.62rem;color:var(--mu);word-break:break-all;margin-top:4px}
 #print{display:none}
 @media print{body>*:not(#print){display:none!important}#print{display:block;padding:10px;color:#000}
-#print img{height:70px}#print h2{margin:14px 0 4px}#print .ps{display:inline-block;padding:3px 14px;border-radius:99px;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print>img{height:70px}.qrsheet{grid-template-columns:repeat(2,1fr)!important}#print h2{margin:14px 0 4px}#print .ps{display:inline-block;padding:3px 14px;border-radius:99px;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #print table td{padding:5px 8px}}
 </style>
 </head>
@@ -92,6 +99,7 @@ table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}td,th{
     <button data-v="vT">Requests<span id="bell" hidden></span></button>
     <button data-v="vM">Messages<span id="mbell" hidden style="background:#B3261E;color:#fff;border-radius:99px;padding:1px 8px;font-size:.8rem;margin-left:4px"></span></button>
     <button data-v="vU" id="navU" hidden>Users</button>
+    <button data-v="vQ" id="navQ" hidden>QR Codes</button>
   </nav>
 
   <section id="vO">
@@ -112,6 +120,20 @@ table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}td,th{
     <div class="thread" id="thread" aria-live="polite"></div>
     <form id="mf" style="display:flex;gap:8px"><input type="text" id="mt" placeholder="Type a message" maxlength="2000" required><button class="btn">Send</button></form>
     <p class="muted" id="mnote"></p>
+  </section>
+
+  <section id="vQ" hidden>
+    <div class="panel"><h3>Room QR codes <span class="muted">(admin only)</span></h3>
+      <div class="grid2">
+        <div><label class="muted" for="qbase">Guest form link</label><input id="qbase" type="text"></div>
+        <div><label class="muted" for="qsub">Subtitle on placard</label><input id="qsub" type="text" value="Real-Time Guest Concierge"></div>
+        <div><label class="muted" for="qmode">Rooms</label><select id="qmode"><option value="range">Number range (e.g. 101 to 120)</option><option value="custom">Custom list</option></select></div>
+        <div id="qrange" class="grid2"><input id="qfrom" type="text" inputmode="numeric" value="101" aria-label="Start room"><input id="qto" type="text" inputmode="numeric" value="112" aria-label="End room"></div>
+        <div id="qcustom" hidden style="grid-column:1/-1"><input id="qlist" type="text" placeholder="101, 102, 201A, VIP-Suite" aria-label="Custom rooms, comma separated"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="qgen" type="button">Generate</button><button class="btn ghost" id="qprint" type="button">Print / Save PDF</button><button class="btn ghost" id="qcopy" type="button">Copy room links</button></div>
+      <p class="muted" id="qcount"></p></div>
+    <div class="qrgrid" id="qgrid"></div>
   </section>
 
   <section id="vU" hidden>
@@ -175,7 +197,8 @@ async function start(){
   if(!localStorage.getItem('seen')){ tickets.forEach(t=>seen.add(t.$id)); localStorage.setItem('seen', JSON.stringify([...seen])); }
   $('#login').hidden = true; $('#app').hidden = false;
   $('#who1').textContent = me.name; $('#role1').textContent = isAdmin ? 'Admin' : isMgr ? 'Manager' : 'Staff · ' + (labels.filter(l=>l!=='staff').join(', ')||'all');
-  $('#navU').hidden = !(isAdmin||isMgr); $('#ucreate').hidden = !isAdmin; $('#ctl').hidden = !isAdmin;
+  $('#navU').hidden = !(isAdmin||isMgr); $('#navQ').hidden = !isAdmin;
+  $('#qbase').value = location.origin + location.pathname.replace(/dashboard\.html$/,''); $('#ucreate').hidden = !isAdmin; $('#ctl').hidden = !isAdmin;
   $('#ur').innerHTML = ['admin','manager',...new Set(Object.values(DEPARTMENT_MAP).map(d=>d.toLowerCase()))].map(r=>`<option value="${r}">Role: ${r}</option>`).join('');
   render(); renderUsers(); initMsgs();
   cl.subscribe([`databases.${DB}.collections.${C.ticketsCollectionId}.documents`,`databases.${DB}.collections.${C.messagesCollectionId}.documents`], onRT);
@@ -346,10 +369,35 @@ $('#exp').onclick = () => {
   a.download = `tickets-${period}d.csv`; a.click();
 };
 
+/* ---------- QR codes (admin) ---------- */
+function qRooms(){
+  if($('#qmode').value==='range'){ const a=parseInt($('#qfrom').value,10), b=parseInt($('#qto').value,10);
+    if(isNaN(a)||isNaN(b)||b<a||b-a>300){ toast('Enter a valid range (max 300 rooms).'); return []; }
+    return Array.from({length:b-a+1},(_,i)=>String(a+i)); }
+  return $('#qlist').value.split(',').map(x=>x.trim()).filter(Boolean);
+}
+const qUrl = r => $('#qbase').value.trim().replace(/\/+$/,'') + '/?room=' + encodeURIComponent(r);
+$('#qmode').onchange = () => { const r = $('#qmode').value==='range'; $('#qrange').hidden = !r; $('#qcustom').hidden = r; };
+$('#qgen').onclick = () => {
+  if(!isAdmin) return;
+  if(!$('#qbase').value.trim()){ toast('Enter the guest form link.'); return; }
+  const rooms = qRooms(), g = $('#qgrid'); g.innerHTML = '';
+  rooms.forEach(r => {
+    const c = document.createElement('div'); c.className = 'qcard';
+    c.innerHTML = `<img src="logo.png" alt=""><div class="qsub">${esc($('#qsub').value)}</div><div class="qroom">ROOM ${esc(r)}</div><div class="qimg"></div><div class="qtxt">Scan for instant room assistance</div><div class="qurl">${esc(qUrl(r))}</div>`;
+    g.appendChild(c); new QRCode(c.querySelector('.qimg'), {text:qUrl(r), width:180, height:180, correctLevel:QRCode.CorrectLevel.M});
+  });
+  $('#qcount').textContent = rooms.length ? `${rooms.length} QR codes ready. Tip: choose "Save as PDF" in the print window.` : '';
+};
+$('#qprint').onclick = () => { if(!isAdmin) return; if(!$('#qgrid').children.length){ toast('Generate the QR codes first.'); return; }
+  $('#print').innerHTML = '<div class="qrsheet">' + $('#qgrid').innerHTML + '</div>'; window.print(); };
+$('#qcopy').onclick = async () => { const rooms = qRooms(); if(!rooms.length) return;
+  try{ await navigator.clipboard.writeText(rooms.map(r=>`Room ${r}: ${qUrl(r)}`).join('\n')); toast('Links copied'); }catch{ toast('Could not copy'); } };
+
 /* ---------- tabs ---------- */
-document.querySelector('nav').onclick = e => { const b=e.target.closest('button'); if(!b) return;
+document.querySelector('nav').onclick = e => { const b=e.target.closest('button'); if(!b || (b.dataset.v==='vQ' && !isAdmin)) return;
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  ['vO','vT','vM','vU'].forEach(v=>$('#'+v).hidden = v!==b.dataset.v); if(b.dataset.v==='vM'){ $('#mbell').hidden=true; loadThread(); } };
+  ['vO','vT','vM','vU','vQ'].forEach(v=>$('#'+v).hidden = v!==b.dataset.v); if(b.dataset.v==='vM'){ $('#mbell').hidden=true; loadThread(); } };
 
 start().catch(()=>{});   // resume existing session
 </script>
