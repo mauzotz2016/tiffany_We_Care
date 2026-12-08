@@ -129,9 +129,11 @@ async function api(body){
 /* ---------- auth ---------- */
 $('#lf').onsubmit = async e => {
   e.preventDefault(); $('#lerr').textContent = '';
-  try { await acc.createEmailPasswordSession($('#u').value.trim(), $('#p').value); await start();
-        if('Notification' in window) Notification.requestPermission(); }
-  catch { $('#lerr').textContent = 'Wrong email or password.'; }
+  try { try{ await acc.deleteSession('current'); }catch{}            // clear any old session first
+        await acc.createEmailPasswordSession($('#u').value.trim(), $('#p').value); }
+  catch(x){ $('#lerr').textContent = 'Sign-in failed: ' + x.message; return; }
+  try { await start(); if('Notification' in window) Notification.requestPermission(); }
+  catch(x){ $('#lerr').textContent = 'Signed in, but could not load data: ' + x.message; }
 };
 $('#out').onclick = async () => { await acc.deleteSession('current'); location.reload(); };
 
