@@ -13,7 +13,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:"Nunito Sans",system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.45}
 .bar{height:6px;background:linear-gradient(90deg,var(--or) 33%,var(--gold) 33% 66%,var(--ol) 66%)}
 [hidden]{display:none!important}
-.wrap{max-width:900px;margin:0 auto;padding:14px 16px 60px}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 60px}
 h1,h2{font-family:"Cormorant Garamond",Georgia,serif;margin:0}
 input,select,textarea,button{font:inherit}
 input[type=text],input[type=password],input[type=email],select,textarea{width:100%;border:1.5px solid var(--ln);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
@@ -46,6 +46,20 @@ dialog{border:0;border-radius:16px;padding:0;width:min(600px,94vw);max-height:92
 .cats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}
 table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln)}
 #toast{position:fixed;right:14px;bottom:14px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;z-index:99;max-width:300px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}#list .card{margin:0}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--tint);border:1.5px solid var(--ln);border-radius:12px;padding:10px 14px;margin-bottom:14px}.ctl select{width:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{border:1.5px solid var(--ln);border-top:5px solid var(--c);border-radius:12px;padding:12px 14px}.kv{font-family:"Cormorant Garamond",Georgia,serif;font-size:2rem;font-weight:600;line-height:1.1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.panel{border:1.5px solid var(--ln);border-radius:12px;padding:14px 16px;margin-bottom:14px}.two .panel{margin:0}.panel h3{margin:0 0 10px;font-size:1rem}
+.daily{display:flex;gap:8px;align-items:flex-end;height:190px}.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
+.stack{width:100%;height:130px;display:flex;flex-direction:column-reverse;justify-content:flex-start;background:#F4EFE9;border-radius:6px;overflow:hidden}.stack i{display:block;width:100%}
+.hb{display:grid;grid-template-columns:120px 1fr 190px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ln)}@media(max-width:640px){.hb{grid-template-columns:1fr}}
+.hl{font-weight:700}.ht{display:flex;flex-direction:column;gap:4px}.hf{height:12px;border-radius:6px;min-width:3px}
+.ho{height:7px;border-radius:4px;background:repeating-linear-gradient(45deg,#C62828 0 4px,#F3B8B8 4px 8px)}.hv{font-size:.88rem}
+.flag{font-size:.72rem;font-weight:700;color:#fff;border-radius:6px;padding:1px 7px}.flag.r{background:#C62828}.flag.o{background:#E8622A}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px}
+.alert{background:#FDECEA;border:1.5px solid #C62828;color:#8a1b13;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-weight:600}
 #print{display:none}
 @media print{body>*:not(#print){display:none!important}#print{display:block;padding:10px;color:#000}
 #print img{height:70px}#print h2{margin:14px 0 4px}#print .ps{display:inline-block;padding:3px 14px;border-radius:99px;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -74,12 +88,24 @@ table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}td,th{
     <button class="btn ghost" id="out">Sign out</button>
   </header>
   <nav>
-    <button data-v="vT" class="on">Requests<span id="bell" hidden></span></button>
+    <button data-v="vO" class="on">Overview</button>
+    <button data-v="vT">Requests<span id="bell" hidden></span></button>
     <button data-v="vM">Messages<span id="mbell" hidden style="background:#B3261E;color:#fff;border-radius:99px;padding:1px 8px;font-size:.8rem;margin-left:4px"></span></button>
     <button data-v="vU" id="navU" hidden>Users</button>
   </nav>
 
-  <section id="vT"><div class="chips" id="chips"></div><div id="list"></div></section>
+  <section id="vO">
+    <div class="ctl" id="ctl" hidden><b>Admin controls</b><label class="muted">Period <select id="per"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label><button class="btn ghost" id="exp" type="button">Export CSV</button></div>
+    <div id="alerts"></div><div class="kpis" id="kpis"></div>
+    <div class="two">
+      <div class="panel"><h3>Requests per day · last 7 days</h3><div class="daily" id="daily"></div><p class="muted"><span class="dot" style="background:#2E8B3E;margin-left:0"></span>Done<span class="dot" style="background:#E8622A"></span>Still open</p></div>
+      <div class="panel"><h3>Concerns involved &amp; recurring</h3><table style="margin-top:0"><thead><tr><th>Concern</th><th>Last 7 days</th><th>Last 30 days</th></tr></thead><tbody id="rec"></tbody></table><p class="muted">Flagged "Recurring" when reported more than 3 times.</p></div>
+    </div>
+    <div class="panel"><h3 id="bt"></h3><div id="bars"></div>
+      <p class="muted">Solid bar = average time from report to completion. Striped bar = longest request still waiting.<span class="dot" style="background:#2E8B3E"></span>up to 1h<span class="dot" style="background:#E8622A"></span>up to 4h<span class="dot" style="background:#C62828"></span>over 4h</p></div>
+  </section>
+
+  <section id="vT" hidden><div class="chips" id="chips"></div><div id="list"></div></section>
 
   <section id="vM" hidden>
     <div id="whoWrap"><label class="muted" for="who">Chat with</label><select id="who"></select></div>
@@ -89,13 +115,14 @@ table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}td,th{
   </section>
 
   <section id="vU" hidden>
-    <h2>Create user</h2>
+    <div id="ucreate" hidden><h2>Create user</h2>
     <form id="uf" style="display:grid;gap:10px;margin-top:10px">
       <div class="grid2"><input type="text" id="un" placeholder="Full name" required><input type="email" id="ue" placeholder="Email (login + notifications)" required></div>
       <div class="grid2"><input type="text" id="up" placeholder="Temporary password (8+ chars)" required><select id="ur"></select></div>
       <div class="err" id="uerr"></div>
       <button class="btn" style="justify-self:start">Create user</button>
-    </form>
+    </form></div>
+    <h2 style="margin-top:18px">Team</h2>
     <table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody id="utb"></tbody></table>
   </section>
 </div>
@@ -116,14 +143,16 @@ const ST = {Received:{l:'Received',c:'#2563EB'}, Progress:{l:'In progress',c:'#E
 const norm = s => ({Dispatched:'Progress',Resolved:'Done'}[s] || (ST[s] ? s : 'Received'));   // old tickets still work
 const J = s => { try { return JSON.parse(s || '[]'); } catch { return []; } };
 const cs = t => String(t.concerns||'').split(',').map(x=>x.trim()).filter(Boolean);
-let me, isAdmin, tickets = [], staff = [], filter = 'All', cur = null, sid = null, seen = new Set(J(localStorage.getItem('seen')));
+let isMgr = false, period = 7, me, isAdmin, tickets = [], staff = [], filter = 'All', cur = null, sid = null, seen = new Set(J(localStorage.getItem('seen')));
 
 const toast = t => { const e=$('#toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>e.hidden=true,5000); };
 const beep = () => { try{ const a=new AudioContext(),o=a.createOscillator(); o.connect(a.destination); o.frequency.value=880; o.start(); o.stop(a.currentTime+.25);}catch{} };
 const markSeen = id => { seen.add(id); localStorage.setItem('seen', JSON.stringify([...seen])); };
 async function api(body){
   const r = await fn.createExecution(C.createUserFunctionId, JSON.stringify(body), false, '/', 'POST', {'content-type':'application/json'});
-  const o = JSON.parse(r.responseBody || '{}'); if(!o.success) throw new Error(o.message || 'Failed'); return o;
+  let o = {}; try{ o = JSON.parse(r.responseBody || '{}'); }catch{}
+  if(!o.success) throw new Error(o.message || (r.errors ? String(r.errors).slice(0,250) : `Function returned ${r.responseStatusCode||'nothing'} (${r.status||'unknown'}). See Functions > manage-users > Executions.`));
+  return o;
 }
 
 /* ---------- auth ---------- */
@@ -139,15 +168,15 @@ $('#out').onclick = async () => { await acc.deleteSession('current'); location.r
 
 async function start(){
   const u = await acc.get(), labels = u.labels || [];
-  isAdmin = labels.includes(C.adminLabel); me = {id:u.$id, name:u.name || u.email, labels};
-  tickets = (await db.listDocuments(DB,C.ticketsCollectionId,[Query.orderDesc('$createdAt'),Query.limit(200)])).documents;
-  if(isAdmin){ try{ staff = (await api({action:'list'})).users; }
+  isAdmin = labels.includes(C.adminLabel); isMgr = labels.includes('manager'); me = {id:u.$id, name:u.name || u.email, labels};
+  tickets = (await db.listDocuments(DB,C.ticketsCollectionId,[Query.orderDesc('$createdAt'),Query.limit(500)])).documents;
+  if(isAdmin||isMgr){ try{ staff = (await api({action:'list'})).users; }
     catch(x){ staff = []; console.error(x); setTimeout(()=>toast('Users list unavailable: ' + x.message), 600); } }
   if(!localStorage.getItem('seen')){ tickets.forEach(t=>seen.add(t.$id)); localStorage.setItem('seen', JSON.stringify([...seen])); }
   $('#login').hidden = true; $('#app').hidden = false;
-  $('#who1').textContent = me.name; $('#role1').textContent = isAdmin ? 'Admin' : 'Staff · ' + (labels.filter(l=>l!=='staff').join(', ')||'all');
-  $('#navU').hidden = !isAdmin;
-  $('#ur').innerHTML = ['admin',...new Set(Object.values(DEPARTMENT_MAP).map(d=>d.toLowerCase()))].map(r=>`<option value="${r}">Role: ${r}</option>`).join('');
+  $('#who1').textContent = me.name; $('#role1').textContent = isAdmin ? 'Admin' : isMgr ? 'Manager' : 'Staff · ' + (labels.filter(l=>l!=='staff').join(', ')||'all');
+  $('#navU').hidden = !(isAdmin||isMgr); $('#ucreate').hidden = !isAdmin; $('#ctl').hidden = !isAdmin;
+  $('#ur').innerHTML = ['admin','manager',...new Set(Object.values(DEPARTMENT_MAP).map(d=>d.toLowerCase()))].map(r=>`<option value="${r}">Role: ${r}</option>`).join('');
   render(); renderUsers(); initMsgs();
   cl.subscribe([`databases.${DB}.collections.${C.ticketsCollectionId}.documents`,`databases.${DB}.collections.${C.messagesCollectionId}.documents`], onRT);
 }
@@ -166,6 +195,7 @@ function render(){
   $('#list').innerHTML = L.length ? L.map(card).join('') : '<p class="muted">No requests here yet.</p>';
   const n = tickets.filter(t=>!seen.has(t.$id)).length;
   $('#bell').textContent = n; $('#bell').hidden = !n; document.title = (n?`(${n}) `:'') + 'Guest Care Portal';
+  overview();
 }
 $('#chips').onclick = e => { const b=e.target.closest('[data-f]'); if(b){ filter=b.dataset.f; render(); } };
 $('#list').onclick = e => { const c=e.target.closest('.card'); if(c) openT(c.dataset.id); };
@@ -269,10 +299,57 @@ $('#uf').onsubmit = async e => {
   }catch(x){ $('#uerr').textContent = x.message; }
 };
 
+/* ---------- overview / insights ---------- */
+const DAY = 864e5, ALL = ['Internet','Sounds','Aircondition','Room amenities','Door','SafeBox','Laundry'], LIM = 3;
+const tt = t => new Date(t.reportedAt || t.$createdAt).getTime();
+const dur = t => { if(norm(t.status)!=='Done') return null; const m = Number(t.resolutionMinutes); if(m>0) return m;
+  return t.resolvedAt ? Math.max(1, Math.round((new Date(t.resolvedAt)-tt(t))/6e4)) : null; };
+const fd = m => m==null ? '–' : m<60 ? Math.round(m)+'m' : m<1440 ? Math.floor(m/60)+'h '+Math.round(m%60)+'m' : Math.floor(m/1440)+'d '+Math.round((m%1440)/60)+'h';
+const within = d => tickets.filter(t => Date.now()-tt(t) <= d*DAY);
+const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+function stat(set, c){ const x = set.filter(t=>cs(t).includes(c)), dn = x.map(dur).filter(v=>v!=null), op = x.filter(t=>norm(t.status)!=='Done');
+  return {n:x.length, avg:mean(dn), done:dn.length, open:op.length, oldest: op.length ? Math.max(...op.map(t=>(Date.now()-tt(t))/6e4)) : null}; }
+
+function overview(){
+  if(!me) return;
+  const P = within(period), W = within(7), M = within(30), now = Date.now();
+  const open = tickets.filter(t=>norm(t.status)!=='Done').length;
+  const today = tickets.filter(t=>new Date(tt(t)).toDateString()===new Date().toDateString()).length;
+  const rate = P.length ? Math.round(P.filter(t=>norm(t.status)==='Done').length*100/P.length) : 0;
+  $('#kpis').innerHTML = [['Open now',open,'#E8622A'],['New today',today,'#2563EB'],[`Avg time to resolve · ${period}d`,fd(mean(P.map(dur).filter(v=>v!=null))),'#2E8B3E'],[`Completed · ${period}d`,rate+'%','#98C13A']]
+    .map(([l,v,c])=>`<div class="kpi" style="--c:${c}"><div class="kv">${v}</div><div class="muted">${l}</div></div>`).join('');
+
+  const days = [...Array(7)].map((_,i)=>{ const d = new Date(now-(6-i)*DAY); return {d, k:d.toDateString(), all:0, done:0}; });
+  W.forEach(t=>{ const x = days.find(y=>y.k===new Date(tt(t)).toDateString()); if(x){ x.all++; if(norm(t.status)==='Done') x.done++; } });
+  const mx = Math.max(1,...days.map(x=>x.all));
+  $('#daily').innerHTML = days.map(x=>`<div class="col"><b>${x.all}</b><div class="stack" title="${x.all} requests, ${x.done} done"><i style="height:${x.done/mx*100}%;background:#2E8B3E"></i><i style="height:${(x.all-x.done)/mx*100}%;background:#E8622A"></i></div><span class="muted">${x.d.toLocaleDateString('en-GB',{weekday:'short'})}</span></div>`).join('');
+
+  const rows = ALL.map(c=>({c, p:stat(P,c), w:stat(W,c).n, m:stat(M,c).n}));
+  $('#rec').innerHTML = rows.filter(r=>r.w||r.m).sort((a,b)=>b.w-a.w||b.m-a.m)
+    .map(r=>`<tr><td>${esc(r.c)}</td><td>${r.w}${r.w>LIM?' <span class="flag r">Recurring</span>':''}</td><td>${r.m}${r.m>LIM?' <span class="flag o">Recurring</span>':''}</td></tr>`).join('')
+    || '<tr><td colspan="3" class="muted">No requests in the last 30 days.</td></tr>';
+  const rw = rows.filter(r=>r.w>LIM), rm = rows.filter(r=>r.m>LIM&&r.w<=LIM);
+  $('#alerts').innerHTML = [...rw.map(r=>`⚠ ${r.c}: reported ${r.w} times this week`), ...rm.map(r=>`⚠ ${r.c}: reported ${r.m} times this month`)].map(a=>`<div class="alert">${esc(a)}</div>`).join('');
+
+  $('#bt').textContent = `Time from report to completion · by concern · last ${period} days`;
+  const mv = Math.max(1,...rows.map(r=>Math.max(r.p.avg||0, r.p.oldest||0)));
+  $('#bars').innerHTML = rows.map(r=>{ const col = r.p.avg==null ? '#CFC7BE' : r.p.avg<=60 ? '#2E8B3E' : r.p.avg<=240 ? '#E8622A' : '#C62828';
+    return `<div class="hb"><div class="hl">${esc(r.c)}</div><div class="ht"><div class="hf" style="width:${(r.p.avg||0)/mv*100}%;background:${col}"></div>${r.p.oldest!=null?`<div class="ho" style="width:${r.p.oldest/mv*100}%"></div>`:''}</div>
+    <div class="hv">${r.p.avg==null?'<b>no completed yet</b>':'<b>avg '+fd(r.p.avg)+'</b>'}<br><span class="muted">${r.p.done} done · ${r.p.open} open${r.p.oldest!=null?' (oldest '+fd(r.p.oldest)+')':''}</span></div></div>`; }).join('');
+}
+$('#per').onchange = () => { period = +$('#per').value; overview(); };
+$('#exp').onclick = () => {
+  const q = v => '"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows = [['Ticket','Room','Phone','Concerns','Status','Reported','Resolved','Minutes','Handled by','Reason']].concat(within(period).map(t=>
+    [t.ticketId,t.roomNumber,t.phoneNumber,t.concerns,ST[norm(t.status)].l,t.reportedAt,t.resolvedAt,dur(t)??'',t.resolvedBy,t.departmentUpdate]));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));
+  a.download = `tickets-${period}d.csv`; a.click();
+};
+
 /* ---------- tabs ---------- */
 document.querySelector('nav').onclick = e => { const b=e.target.closest('button'); if(!b) return;
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  ['vT','vM','vU'].forEach(v=>$('#'+v).hidden = v!==b.dataset.v); if(b.dataset.v==='vM'){ $('#mbell').hidden=true; loadThread(); } };
+  ['vO','vT','vM','vU'].forEach(v=>$('#'+v).hidden = v!==b.dataset.v); if(b.dataset.v==='vM'){ $('#mbell').hidden=true; loadThread(); } };
 
 start().catch(()=>{});   // resume existing session
 </script>
