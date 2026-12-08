@@ -1,295 +1,214 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Guest Concierge | Tiffany Diamond Hotels</title>
-  <script src="https://cdn.jsdelivr.net/npm/appwrite@15.0.0"></script>
-  <style>
-    :root {
-      --navy: #0F172A;
-      --navy-dark: #090D16;
-      --gold: #D4AF37;
-      --orange: #E05A2B;
-      --green: #15803D;
-      --bg: #F8FAFC;
-      --text: #1E293B;
-      --muted: #64748B;
-      --border: #E2E8F0;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    header {
-      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
-      color: #fff;
-      padding: 24px 18px;
-      text-align: center;
-      border-bottom: 4px solid var(--gold);
-    }
-    .brand-tag {
-      color: var(--gold);
-      font-size: 11px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-    h1 {
-      margin: 6px 0 4px;
-      font-family: Georgia, serif;
-      font-weight: normal;
-      font-size: 24px;
-    }
-    .subtitle { color: #CBD5E1; font-size: 13px; margin: 0; }
-    .container { max-width: 560px; margin: 24px auto; padding: 0 16px 40px; }
-    .card {
-      background: #fff;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
-      border: 1px solid var(--border);
-    }
-    .room-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 18px;
-    }
-    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--navy); }
-    input[type="text"], input[type="tel"], textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #CBD5E1;
-      border-radius: 9px;
-      font-size: 15px;
-      font-family: inherit;
-    }
-    input[readonly] { background: #F1F5F9; font-weight: 700; color: var(--navy); }
-    .btn-edit {
-      padding: 11px 14px;
-      border-radius: 9px;
-      border: 1px solid #CBD5E1;
-      background: #fff;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .concerns-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin: 8px 0 18px;
-    }
-    .concern-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      background: #fff;
-    }
-    .concern-item input { accent-color: var(--orange); width: 17px; height: 17px; }
-    .btn-submit {
-      width: 100%;
-      padding: 15px;
-      border: none;
-      border-radius: 10px;
-      background: var(--orange);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-    .error-msg {
-      background: #FEF2F2;
-      color: #B91C1C;
-      border: 1px solid #FECACA;
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-      font-size: 13px;
-      display: none;
-    }
-    .success-box { display: none; text-align: center; padding: 12px 0; }
-    .ticket-badge {
-      display: inline-block;
-      background: #FEF3C7;
-      color: #92400E;
-      font-weight: 800;
-      padding: 8px 16px;
-      border-radius: 20px;
-      margin: 12px 0;
-      font-size: 16px;
-    }
-    .staff-link {
-      display: inline-block;
-      margin-top: 18px;
-      font-size: 13px;
-      color: var(--muted);
-      text-decoration: none;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guest Care – Tiffany Diamond Hotels Limited</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#E8622A; --orange-deep:#C94A14; --gold:#E8C91A; --olive:#98C13A; --olive-deep:#5F7F1B;
+  --ink:#2B2622; --muted:#6B635C; --line:#E9E3DC; --bg:#FFFFFF; --tint:#FFF8F2;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.bar{height:6px;background:linear-gradient(90deg,var(--orange) 0 33.3%,var(--gold) 33.3% 66.6%,var(--olive) 66.6%)}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 48px}
+.logo{display:block;width:min(260px,70%);height:auto;margin:8px auto 6px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:1.65rem;line-height:1.25;text-align:center;margin:10px 0 28px;color:var(--ink)}
+fieldset{border:0;margin:0 0 26px;padding:0}
+legend{font-weight:700;font-size:1.05rem;padding:0;margin-bottom:12px}
+.hint{color:var(--muted);font-size:.9rem;font-weight:400}
+.field{margin-bottom:14px}
+label.t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px}
+input[type=text],input[type=tel],textarea{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,98,42,.18)}
+.invalid{border-color:#B3261E!important}
+.err{color:#B3261E;font-size:.85rem;margin-top:4px;display:none}
+.err.show{display:block}
+.item{border:1.5px solid var(--line);border-left:6px solid var(--c,var(--orange));border-radius:12px;margin-bottom:10px;background:#fff;transition:background .15s,border-color .15s}
+.item.on{background:var(--tint);border-color:var(--c,var(--orange))}
+.item label{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;min-height:56px}
+.item input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px}
+.box{flex:none;width:24px;height:24px;border:2px solid #B9B0A6;border-radius:7px;display:grid;place-items:center;background:#fff;transition:all .15s}
+.box svg{width:15px;height:15px;stroke:#fff;stroke-width:3;fill:none;opacity:0}
+.item.on .box{background:var(--c,var(--orange));border-color:var(--c,var(--orange))}
+.item.on .box svg{opacity:1}
+.item input:focus-visible + .box{outline:3px solid rgba(232,98,42,.45);outline-offset:2px}
+.emoji{font-size:1.4rem;flex:none;width:30px;text-align:center}
+.name{font-weight:700;display:block}
+.sub{font-size:.85rem;color:var(--muted);display:block}
+.note{display:none;padding:0 14px 14px}
+.item.on .note{display:block}
+.note textarea{min-height:64px}
+button.go{width:100%;border:0;border-radius:12px;background:var(--orange);color:#fff;font:inherit;font-weight:700;font-size:1.1rem;padding:16px;cursor:pointer;box-shadow:0 6px 16px rgba(232,98,42,.28);transition:background .15s,transform .1s}
+button.go:hover{background:var(--orange-deep)}
+button.go:active{transform:scale(.985)}
+button.go:disabled{opacity:.7;cursor:wait}
+button.go:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.status{margin-top:12px;font-size:.92rem;color:#B3261E;text-align:center;display:none}
+.status.show{display:block}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+.done{display:none;text-align:center;padding:34px 6px}
+.done.show{display:block}
+.tick{width:84px;height:84px;border-radius:50%;background:var(--olive);margin:0 auto 18px;display:grid;place-items:center}
+.tick svg{width:44px;height:44px;stroke:#fff;stroke-width:4;fill:none}
+.done h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:2rem;margin:0 0 8px}
+.done p{color:var(--muted);margin:6px 0}
+.done button{margin-top:22px;background:none;border:1.5px solid var(--orange);color:var(--orange-deep);border-radius:10px;font:inherit;font-weight:700;padding:11px 20px;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:26px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand-tag">Tiffany Diamond Hotels</div>
-    <h1>Real-Time Guest Concierge</h1>
-    <p class="subtitle">Instant In-Room Assistance & SLA Care</p>
-  </header>
+<div class="bar"></div>
+<main class="wrap">
+  <img class="logo" src="logo.png" alt="Tiffany Diamond Hotels Limited – The Top and Best in Tanzania" width="700" height="413">
 
-  <div class="container">
-    <div class="card">
-      <div id="errorBox" class="error-msg"></div>
+  <section id="formView">
+    <h1>Kindly share with us any concerns that you require to be addressed in real time for efficiency.</h1>
 
-      <form id="conciergeForm">
-        <label for="roomInput">Room Number</label>
-        <div class="room-row">
-          <input id="roomInput" type="text" placeholder="e.g., 101" required />
-          <button type="button" id="editRoomBtn" class="btn-edit">Edit Room</button>
+    <form id="f" novalidate>
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <fieldset>
+        <legend>Your room</legend>
+        <div class="field">
+          <label class="t" for="room">Room number</label>
+          <input id="room" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 304" maxlength="12" required>
+          <div class="err" id="roomErr">Please enter your room number.</div>
         </div>
-
-        <label for="phoneInput">Phone / WhatsApp Number</label>
-        <input id="phoneInput" type="tel" placeholder="e.g., +255 712 000 000" required style="margin-bottom: 18px;" />
-
-        <label>Select Concern(s)</label>
-        <div class="concerns-grid" id="concernsList">
-          <label class="concern-item"><input type="checkbox" value="Internet" /> Internet</label>
-          <label class="concern-item"><input type="checkbox" value="Sounds" /> Sounds</label>
-          <label class="concern-item"><input type="checkbox" value="Aircondition" /> Aircondition</label>
-          <label class="concern-item"><input type="checkbox" value="Room amenities" /> Room amenities</label>
-          <label class="concern-item"><input type="checkbox" value="Door" /> Door</label>
-          <label class="concern-item"><input type="checkbox" value="SafeBox" /> SafeBox</label>
-          <label class="concern-item"><input type="checkbox" value="Laundry" /> Laundry</label>
+        <div class="field">
+          <label class="t" for="phone">Phone number</label>
+          <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+255 7XX XXX XXX" value="+255 " maxlength="20" required>
+          <div class="err" id="phoneErr">Please enter a phone number with country code, e.g. +255 712 345 678.</div>
         </div>
+      </fieldset>
 
-        <label for="notesInput">Additional Notes (Optional)</label>
-        <textarea id="notesInput" rows="3" placeholder="Any helpful details for our team..." style="margin-bottom: 18px;"></textarea>
+      <fieldset>
+        <legend>What can we help with? <span class="hint">Select all that apply</span></legend>
+        <div id="items"></div>
+        <div class="err" id="itemsErr">Please select at least one item or write a comment below.</div>
+      </fieldset>
 
-        <button type="submit" id="submitBtn" class="btn-submit">Request Immediate Assistance</button>
-      </form>
+      <fieldset>
+        <div class="field">
+          <label class="t" for="extra">Additional comments <span class="hint">(optional)</span></label>
+          <textarea id="extra" placeholder="Anything else we should know?"></textarea>
+        </div>
+      </fieldset>
 
-      <div id="successBox" class="success-box">
-        <div style="font-size: 44px;">✅</div>
-        <h2 style="margin: 6px 0; color: var(--green); font-family: Georgia, serif;">Our Team Has Been Dispatched</h2>
-        <div class="ticket-badge" id="createdTicketId">TDH-0000</div>
-        <p style="color: var(--muted); font-size: 14px;">Your concern is now logged with real-time SLA tracking.</p>
-        <button type="button" id="newRequestBtn" class="btn-edit" style="margin-top: 10px;">Submit Another Request</button>
-      </div>
-    </div>
+      <button class="go" id="submitBtn" type="submit">Submit Request</button>
+      <div class="status" id="status" role="alert"></div>
+    </form>
+  </section>
 
-    <div style="text-align: center;">
-      <a href="dashboard.html" class="staff-link">Staff & Admin SLA Portal →</a>
-    </div>
-  </div>
+  <section class="done" id="doneView" aria-live="polite">
+    <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2>Thank you!</h2>
+    <p id="doneMsg"></p>
+    <p>If it is urgent, please also call the reception desk.</p>
+    <button type="button" id="again">Send another request</button>
+  </section>
 
-  <script src="config.js"></script>
-  <script>
-    const { Client, Databases, ID } = Appwrite;
-    const client = new Client()
-      .setEndpoint(APPWRITE_CONFIG.endpoint)
-      .setProject(APPWRITE_CONFIG.projectId);
-    const databases = new Databases(client);
+  <footer>Tiffany Diamond Hotels Limited · The Top and Best in Tanzania</footer>
+</main>
 
-    const params = new URLSearchParams(window.location.search);
-    const roomParam = (params.get('room') || '').trim();
-    const roomInput = document.getElementById('roomInput');
-    const editRoomBtn = document.getElementById('editRoomBtn');
+<script src="https://cdn.jsdelivr.net/npm/appwrite@15.0.0"></script>
+<script src="config.js"></script>
+<script>
+const {Client,Databases,ID}=Appwrite;
+const client=new Client().setEndpoint(APPWRITE_CONFIG.endpoint).setProject(APPWRITE_CONFIG.projectId);
+const databases=new Databases(client);
 
-    if (roomParam) {
-      roomInput.value = roomParam;
-      roomInput.readOnly = true;
-    }
+const ITEMS = [
+  {id:"internet", name:"Internet",       sub:"Wi-Fi / connectivity",               icon:"📶", c:"#E8622A", ph:"e.g. Wi-Fi keeps disconnecting"},
+  {id:"sounds",   name:"Sounds",         sub:"Noise / TV / audio",                 icon:"🔊", c:"#D9B800", ph:"e.g. TV has no sound"},
+  {id:"ac",       name:"Aircondition",   sub:"AC / cooling",                       icon:"❄️", c:"#7FA82B", ph:"e.g. AC is not cooling"},
+  {id:"amenities",name:"Room amenities", sub:"Towels, toiletries, minibar, etc.",  icon:"🧴", c:"#E8622A", ph:"e.g. Need extra towels"},
+  {id:"door",     name:"Door",           sub:"Keycard / lock issues",              icon:"🚪", c:"#D9B800", ph:"e.g. Keycard not opening the door"},
+  {id:"safebox",  name:"SafeBox",        sub:"Safe operation / reset",             icon:"🔒", c:"#7FA82B", ph:"e.g. Safe is locked, need reset"},
+  {id:"laundry",  name:"Laundry",        sub:"Collection / pressing / delivery",   icon:"🧺", c:"#E8622A", ph:"e.g. Please collect laundry"}
+];
 
-    editRoomBtn.addEventListener('click', () => {
-      roomInput.readOnly = false;
-      roomInput.focus();
+const $ = s => document.querySelector(s);
+const list = $("#items");
+
+ITEMS.forEach(it => {
+  const d = document.createElement("div");
+  d.className = "item"; d.style.setProperty("--c", it.c);
+  d.innerHTML = `
+    <label>
+      <input type="checkbox" id="chk-${it.id}">
+      <span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="emoji" aria-hidden="true">${it.icon}</span>
+      <span><span class="name">${it.name}</span><span class="sub">${it.sub}</span></span>
+    </label>
+    <div class="note">
+      <label class="hint" for="note-${it.id}" style="display:block;margin-bottom:4px">Tell us more (optional)</label>
+      <textarea id="note-${it.id}" maxlength="500" placeholder="${it.ph}"></textarea>
+    </div>`;
+  const chk = d.querySelector("input");
+  chk.addEventListener("change", () => {
+    d.classList.toggle("on", chk.checked);
+    if (chk.checked) { $("#itemsErr").classList.remove("show"); setTimeout(() => d.querySelector("textarea").focus({preventScroll:true}), 0); }
+  });
+  list.appendChild(d);
+});
+
+const room = $("#room"), phone = $("#phone"), extra = $("#extra");
+const _rp=new URLSearchParams(location.search).get("room");if(_rp)room.value=_rp.trim().slice(0,12);
+const phoneOk = v => /^\+\d{1,3}[\s-]?[\d\s-]{6,14}$/.test(v.trim());
+
+function flag(el, errEl, bad){ el.classList.toggle("invalid", bad); errEl.classList.toggle("show", bad); return !bad; }
+
+$("#f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const status = $("#status"); status.classList.remove("show");
+
+  const selected = ITEMS.filter(it => $("#chk-"+it.id).checked);
+  const okRoom  = flag(room,  $("#roomErr"),  !room.value.trim());
+  const okPhone = flag(phone, $("#phoneErr"), !phoneOk(phone.value));
+  const okItems = !(selected.length === 0 && !extra.value.trim());
+  $("#itemsErr").classList.toggle("show", !okItems);
+  if (!(okRoom && okPhone && okItems)) {
+    (!okRoom ? room : !okPhone ? phone : list).scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  const roomNo = room.value.trim();
+  if (document.querySelector('[name=botcheck]').checked) return;
+  const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "Sending…";
+  const ticketId = "TDH-" + String(Date.now()).slice(-6), nowIso = new Date().toISOString();
+  const notes = [...selected.map(it => `${it.name}: ${$("#note-"+it.id).value.trim() || "(no details)"}`),
+    extra.value.trim() && `Comments: ${extra.value.trim()}`].filter(Boolean).join("\n").slice(0, 1000) || "—";
+  try {
+    await databases.createDocument(APPWRITE_CONFIG.databaseId, APPWRITE_CONFIG.ticketsCollectionId, ID.unique(), {
+      ticketId, roomNumber: roomNo, phoneNumber: phone.value.trim(),
+      concerns: selected.map(it => it.name).join(", "),
+      departments: [...new Set(selected.map(it => DEPARTMENT_MAP[it.name] || "Guest Relations"))].join(", ") || "Guest Relations",
+      notes, status: "Received", departmentUpdate: "", reportedAt: nowIso, resolvedAt: "", resolutionMinutes: 0, resolvedBy: "",
+      history: JSON.stringify([{status:"Received", reason:"", by:"Guest", at:nowIso}])
     });
+    $("#doneMsg").textContent = `Our team has received your request for Room ${roomNo} and is addressing it immediately. Ticket ${ticketId}.`;
+    $("#formView").style.display = "none"; $("#doneView").classList.add("show"); window.scrollTo({top:0, behavior:"smooth"});
+  } catch (err) {
+    console.error(err);
+    status.textContent = "We could not send your request. Please check your connection and try again, or call the reception desk.";
+    status.classList.add("show");
+  } finally { btn.disabled = false; btn.textContent = "Submit Request"; }
+});
 
-    function showError(msg) {
-      const box = document.getElementById('errorBox');
-      box.textContent = msg;
-      box.style.display = 'block';
-    }
-
-    function hideError() {
-      document.getElementById('errorBox').style.display = 'none';
-    }
-
-    document.getElementById('conciergeForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      hideError();
-
-      const roomNumber = roomInput.value.trim();
-      const phoneNumber = document.getElementById('phoneInput').value.trim();
-      const notes = document.getElementById('notesInput').value.trim();
-      const concerns = Array.from(document.querySelectorAll('#concernsList input:checked')).map(cb => cb.value);
-
-      if (!roomNumber || !phoneNumber || concerns.length === 0) {
-        showError('Please enter your room number, phone number, and select at least one concern.');
-        return;
-      }
-
-      const submitBtn = document.getElementById('submitBtn');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Dispatching...';
-
-      try {
-        const ticketId = 'TDH-' + Math.floor(1000 + Math.random() * 9000);
-        const departments = [...new Set(concerns.map(c => DEPARTMENT_MAP[c] || 'Guest Relations'))].join(', ');
-        const nowIso = new Date().toISOString();
-
-        await databases.createDocument(
-          APPWRITE_CONFIG.databaseId,
-          APPWRITE_CONFIG.ticketsCollectionId,
-          ID.unique(),
-          {
-            ticketId,
-            roomNumber,
-            phoneNumber,
-            concerns: concerns.join(', '),
-            departments,
-            notes: notes || '—',
-            status: 'Pending',
-            departmentUpdate: '',
-            reportedAt: nowIso,
-            resolvedAt: '',
-            resolutionMinutes: 0,
-            resolvedBy: ''
-          }
-        );
-
-        document.getElementById('conciergeForm').style.display = 'none';
-        document.getElementById('createdTicketId').textContent = ticketId;
-        document.getElementById('successBox').style.display = 'block';
-      } catch (err) {
-        showError('Could not submit request: ' + (err.message || 'Check Appwrite connection.'));
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Request Immediate Assistance';
-      }
-    });
-
-    document.getElementById('newRequestBtn').addEventListener('click', () => {
-      document.getElementById('successBox').style.display = 'none';
-      document.getElementById('conciergeForm').style.display = 'block';
-      document.getElementById('phoneInput').value = '';
-      document.getElementById('notesInput').value = '';
-      document.querySelectorAll('#concernsList input').forEach(cb => cb.checked = false);
-      if (roomParam) {
-        roomInput.value = roomParam;
-        roomInput.readOnly = true;
-      }
-    });
-  </script>
+$("#again").addEventListener("click", () => {
+  $("#f").reset(); phone.value = "+255 ";
+  document.querySelectorAll(".item").forEach(d => d.classList.remove("on"));
+  $("#doneView").classList.remove("show"); $("#formView").style.display = "";
+});
+[room, phone].forEach(el => el.addEventListener("input", () => el.classList.remove("invalid")));
+</script>
 </body>
 </html>

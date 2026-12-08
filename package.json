@@ -1,8 +1,1 @@
-{
-  "name": "tiffany-appwrite-concierge",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "build": "echo Static site ready"
-  }
-}
+{"name":"notify-ticket","version":"1.0.0","type":"module","main":"src/main.js","dependencies":{"node-appwrite":"^14.0.0","nodemailer":"^6.9.14"}}

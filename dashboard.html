@@ -1,658 +1,277 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SLA Operations Dashboard | Tiffany Diamond Hotels</title>
-  <script src="https://cdn.jsdelivr.net/npm/appwrite@15.0.0"></script>
-  <style>
-    :root {
-      --navy: #0F172A;
-      --gold: #D4AF37;
-      --red-bg: #FEF2F2;
-      --red-border: #EF4444;
-      --red-text: #991B1B;
-      --green-bg: #DCFCE7;
-      --green-text: #166534;
-      --amber-bg: #FEF3C7;
-      --amber-text: #92400E;
-      --border: #E2E8F0;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #F1F5F9;
-      color: #1E293B;
-    }
-    header {
-      background: var(--navy);
-      color: #fff;
-      padding: 16px 24px;
-      border-bottom: 3px solid var(--gold);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .role-pill {
-      background: rgba(212, 175, 55, 0.2);
-      color: var(--gold);
-      border: 1px solid var(--gold);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-    .login-wrap {
-      max-width: 400px;
-      margin: 70px auto;
-      background: #fff;
-      padding: 28px;
-      border-radius: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    }
-    .login-wrap input {
-      width: 100%;
-      padding: 11px 12px;
-      margin: 6px 0 14px;
-      border: 1px solid #CBD5E1;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-    .btn {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 12px;
-      text-decoration: none;
-      display: inline-block;
-    }
-    .btn-primary { background: var(--navy); color: #fff; width: 100%; padding: 12px; font-size: 13px; }
-    .btn-gold { background: var(--gold); color: var(--navy); }
-    .btn-green { background: #15803D; color: #fff; }
-    .btn-wa { background: #16A34A; color: #fff; }
-    .btn-outline { background: #fff; border: 1px solid #CBD5E1; color: #1E293B; }
-
-    .main { max-width: 1320px; margin: 20px auto; padding: 0 18px 40px; display: none; }
-    .red-alert-banner {
-      background: var(--red-bg);
-      border: 2px solid var(--red-border);
-      color: var(--red-text);
-      padding: 14px 18px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-      display: none;
-    }
-    .red-alert-title { font-weight: 800; font-size: 15px; margin-bottom: 6px; }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    .stat-card {
-      background: #fff;
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .stat-num { font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 4px; }
-
-    .admin-panel {
-      background: #fff;
-      border: 2px solid var(--gold);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
-      display: none;
-    }
-    .admin-panel h3 {
-      margin: 0 0 12px;
-      color: var(--navy);
-      font-size: 16px;
-    }
-    .admin-form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-      align-items: end;
-    }
-    .admin-form-grid label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 4px;
-      color: #334155;
-    }
-    .admin-form-grid input,
-    .admin-form-grid select {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid #CBD5E1;
-      border-radius: 8px;
-      font-size: 13px;
-      background: #fff;
-    }
-
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .toolbar select, .toolbar input {
-      padding: 8px 12px;
-      border: 1px solid #CBD5E1;
-      border-radius: 8px;
-      background: #fff;
-      font-size: 13px;
-    }
-    .table-card {
-      background: #fff;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      overflow-x: auto;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th {
-      background: var(--navy);
-      color: #fff;
-      text-align: left;
-      padding: 12px;
-      white-space: nowrap;
-    }
-    td {
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-    tr.room-red-alert { background: #FFF5F5; }
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .badge-pending { background: var(--amber-bg); color: var(--amber-text); }
-    .badge-resolved { background: var(--green-bg); color: var(--green-text); }
-    .badge-alert { background: #DC2626; color: #fff; margin-left: 6px; }
-    .dept-select, .dept-input {
-      width: 185px;
-      padding: 6px 8px;
-      border: 1px solid #CBD5E1;
-      border-radius: 6px;
-      font-size: 12px;
-      margin-bottom: 5px;
-      display: block;
-      background: #fff;
-    }
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 4px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guest Care Portal – Tiffany Diamond Hotels</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/appwrite@15.0.0"></script>
+<script src="config.js"></script>
+<style>
+:root{--or:#E8622A;--od:#C94A14;--gold:#E8C91A;--ol:#98C13A;--ink:#2B2622;--mu:#6B635C;--ln:#E9E3DC;--tint:#FFF8F2}
+*{box-sizing:border-box}body{margin:0;font-family:"Nunito Sans",system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.45}
+.bar{height:6px;background:linear-gradient(90deg,var(--or) 33%,var(--gold) 33% 66%,var(--ol) 66%)}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding:14px 16px 60px}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;margin:0}
+input,select,textarea,button{font:inherit}
+input[type=text],input[type=password],input[type=email],select,textarea{width:100%;border:1.5px solid var(--ln);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(232,98,42,.18)}
+.btn{background:var(--or);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}.btn:hover{background:var(--od)}
+.btn.ghost{background:#fff;color:var(--od);border:1.5px solid var(--or)}
+.muted{color:var(--mu);font-size:.88rem}.err{color:#B3261E;font-size:.9rem;min-height:1.2em}
+.login{max-width:360px;margin:6vh auto;text-align:center}.login img{width:220px;max-width:70%}.login form{text-align:left;display:grid;gap:12px;margin-top:16px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0}header.top img{height:46px}header.top .sp{flex:1}
+nav{display:flex;gap:6px;border-bottom:2px solid var(--ln);margin:8px 0 14px}
+nav button{background:none;border:0;padding:10px 14px;font-weight:700;color:var(--mu);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button.on{color:var(--od);border-color:var(--or)}
+#bell{background:#B3261E;color:#fff;border-radius:99px;padding:1px 8px;font-size:.8rem;margin-left:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1.5px solid var(--ln);background:#fff;border-radius:99px;padding:6px 13px;cursor:pointer;font-weight:600}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{border:1.5px solid var(--ln);border-left:7px solid var(--c);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;background:#fff}
+.card:hover{background:var(--tint)}.row{display:flex;align-items:center;gap:8px}.row b{font-size:1.05rem;flex:1}
+.pill{background:var(--c);color:#fff;border-radius:99px;padding:2px 12px;font-size:.82rem;font-weight:700}
+.new{background:var(--gold);color:#4a3f00;font-size:.72rem;font-weight:700;border-radius:6px;padding:1px 7px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.tags span{background:#F4EFE9;border-radius:7px;padding:2px 9px;font-size:.85rem}
+dialog{border:0;border-radius:16px;padding:0;width:min(600px,94vw);max-height:92vh}dialog::backdrop{background:rgba(0,0,0,.45)}
+.dbody{padding:18px;overflow:auto;max-height:90vh}
+.sts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.sts label{border:2px solid var(--c);border-radius:10px;padding:10px;font-weight:700;cursor:pointer;text-align:center;color:var(--c)}
+.sts input{position:absolute;opacity:0}.sts label:has(input:checked){background:var(--c);color:#fff}
+.hist{border-left:3px solid var(--ln);margin:8px 0 0 6px;padding-left:12px}.hist div{margin-bottom:8px;font-size:.9rem}
+.thread{border:1.5px solid var(--ln);border-radius:12px;height:340px;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.m{max-width:80%;padding:7px 11px;border-radius:12px;background:#F4EFE9}.m.me{align-self:flex-end;background:var(--or);color:#fff}.m small{display:block;opacity:.7;font-size:.72rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.cats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln)}
+#toast{position:fixed;right:14px;bottom:14px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;z-index:99;max-width:300px}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block;padding:10px;color:#000}
+#print img{height:70px}#print h2{margin:14px 0 4px}#print .ps{display:inline-block;padding:3px 14px;border-radius:99px;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print table td{padding:5px 8px}}
+</style>
 </head>
 <body>
-  <header>
-    <div>
-      <strong>Tiffany Diamond Hotels</strong> — SLA & Concern Operations
-    </div>
-    <div id="userBar" style="display: none; align-items: center; gap: 10px;">
-      <a href="./qr-generator.html" class="btn btn-gold">QR Generator</a>
-      <span id="userEmail" style="font-size: 13px;"></span>
-      <span id="roleBadge" class="role-pill">STAFF</span>
-      <button id="logoutBtn" class="btn btn-outline">Logout</button>
-    </div>
+<div class="bar"></div>
+
+<div id="login" class="wrap login">
+  <img src="logo.png" alt="Tiffany Diamond Hotels Limited">
+  <h2 style="margin-top:8px">Guest Care Portal</h2>
+  <form id="lf">
+    <div><label class="muted" for="u">Email</label><input id="u" type="email" autocomplete="username" required></div>
+    <div><label class="muted" for="p">Password</label><input id="p" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="lerr"></div>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+</div>
+
+<div id="app" class="wrap" hidden>
+  <header class="top">
+    <img src="logo.png" alt="Tiffany Diamond Hotels">
+    <div class="sp"></div>
+    <div style="text-align:right"><b id="who1"></b><br><span class="muted" id="role1"></span></div>
+    <button class="btn ghost" id="out">Sign out</button>
   </header>
+  <nav>
+    <button data-v="vT" class="on">Requests<span id="bell" hidden></span></button>
+    <button data-v="vM">Messages<span id="mbell" hidden style="background:#B3261E;color:#fff;border-radius:99px;padding:1px 8px;font-size:.8rem;margin-left:4px"></span></button>
+    <button data-v="vU" id="navU" hidden>Users</button>
+  </nav>
 
-  <div id="loginView" class="login-wrap">
-    <h2 style="margin-top: 0; font-family: Georgia, serif;">Staff / Admin Sign In</h2>
-    <p style="font-size: 13px; color: #64748B;">Sign in with your Appwrite staff or admin account.</p>
-    <div id="loginError" style="color: #B91C1C; font-size: 13px; margin-bottom: 10px;"></div>
-    <form id="loginForm">
-      <label style="font-size: 13px; font-weight: 600;">Email</label>
-      <input type="email" id="loginEmail" required />
-      <label style="font-size: 13px; font-weight: 600;">Password</label>
-      <input type="password" id="loginPassword" required />
-      <button type="submit" class="btn btn-primary">Sign In</button>
+  <section id="vT"><div class="chips" id="chips"></div><div id="list"></div></section>
+
+  <section id="vM" hidden>
+    <div id="whoWrap"><label class="muted" for="who">Chat with</label><select id="who"></select></div>
+    <div class="thread" id="thread" aria-live="polite"></div>
+    <form id="mf" style="display:flex;gap:8px"><input type="text" id="mt" placeholder="Type a message" maxlength="2000" required><button class="btn">Send</button></form>
+    <p class="muted" id="mnote"></p>
+  </section>
+
+  <section id="vU" hidden>
+    <h2>Create user</h2>
+    <form id="uf" style="display:grid;gap:10px;margin-top:10px">
+      <div class="grid2"><input type="text" id="un" placeholder="Full name" required><input type="email" id="ue" placeholder="Email (login + notifications)" required></div>
+      <div class="grid2"><input type="text" id="up" placeholder="Temporary password (8+ chars)" required><select id="ur"></select></div>
+      <div class="err" id="uerr"></div>
+      <button class="btn" style="justify-self:start">Create user</button>
     </form>
-  </div>
+    <table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody id="utb"></tbody></table>
+  </section>
+</div>
 
-  <div id="dashboardView" class="main">
-    <div id="redAlertBanner" class="red-alert-banner">
-      <div class="red-alert-title">🚨 RED ESCALATION ALERT: Rooms With ≥ 3 Concerns (Last 24h or 7d)</div>
-      <div id="redAlertList" style="font-size: 13px;"></div>
-    </div>
+<dialog id="dlg"><div class="dbody" id="dbody"></div></dialog>
+<div id="print"></div>
+<div id="toast" hidden></div>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div style="font-size: 12px; color: #64748B;">Total Concerns</div>
-        <div class="stat-num" id="statTotal">0</div>
-      </div>
-      <div class="stat-card">
-        <div style="font-size: 12px; color: #64748B;">Open / Pending</div>
-        <div class="stat-num" id="statPending">0</div>
-      </div>
-      <div class="stat-card">
-        <div style="font-size: 12px; color: #64748B;">Avg SLA (Minutes)</div>
-        <div class="stat-num" id="statAvgSla">0m</div>
-      </div>
-      <div class="stat-card">
-        <div style="font-size: 12px; color: #64748B;">Red-Alert Rooms</div>
-        <div class="stat-num" style="color: #DC2626;" id="statAlertRooms">0</div>
-      </div>
-    </div>
+<script>
+const C = APPWRITE_CONFIG, DB = C.databaseId;
+const {Client,Account,Databases,Functions,Query,ID,Permission,Role} = Appwrite;
+const cl = new Client().setEndpoint(C.endpoint).setProject(C.projectId);
+const acc = new Account(cl), db = new Databases(cl), fn = new Functions(cl);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = d => d ? new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Dar_es_Salaam',dateStyle:'medium',timeStyle:'short'}) : '';
+const ST = {Received:{l:'Received',c:'#2563EB'}, Progress:{l:'In progress',c:'#E8622A'}, Pending:{l:'Pending',c:'#C62828'}, Done:{l:'Done',c:'#2E8B3E'}};
+const norm = s => ({Dispatched:'Progress',Resolved:'Done'}[s] || (ST[s] ? s : 'Received'));   // old tickets still work
+const J = s => { try { return JSON.parse(s || '[]'); } catch { return []; } };
+const cs = t => String(t.concerns||'').split(',').map(x=>x.trim()).filter(Boolean);
+let me, isAdmin, tickets = [], staff = [], filter = 'All', cur = null, sid = null, seen = new Set(J(localStorage.getItem('seen')));
 
-    <section id="adminUserPanel" class="admin-panel">
-      <h3>Create User & Assign Role (Admin Only)</h3>
-      <form id="createUserForm" class="admin-form-grid">
-        <div>
-          <label for="newUserName">Full Name</label>
-          <input type="text" id="newUserName" placeholder="e.g. Asha Ally" required />
-        </div>
-        <div>
-          <label for="newUserEmail">Email</label>
-          <input type="email" id="newUserEmail" placeholder="staff@tiffanydiamond.co.tz" required />
-        </div>
-        <div>
-          <label for="newUserPassword">Temporary Password</label>
-          <input type="password" id="newUserPassword" minlength="8" placeholder="Min 8 characters" required />
-        </div>
-        <div>
-          <label for="newUserRole">Role</label>
-          <select id="newUserRole" required>
-            <option value="staff">Staff</option>
-            <option value="maintenance">Maintenance</option>
-            <option value="ict">ICT</option>
-            <option value="admin">Admin</option>
-          </select>
-        </div>
-        <div>
-          <button type="submit" id="createUserBtn" class="btn btn-gold" style="width: 100%; padding: 9px 12px;">+ Create User</button>
-        </div>
-      </form>
-      <div id="createUserStatus" style="margin-top: 10px; font-size: 13px; font-weight: 600;"></div>
-    </section>
+const toast = t => { const e=$('#toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>e.hidden=true,5000); };
+const beep = () => { try{ const a=new AudioContext(),o=a.createOscillator(); o.connect(a.destination); o.frequency.value=880; o.start(); o.stop(a.currentTime+.25);}catch{} };
+const markSeen = id => { seen.add(id); localStorage.setItem('seen', JSON.stringify([...seen])); };
+async function api(body){
+  const r = await fn.createExecution(C.createUserFunctionId, JSON.stringify(body), false, '/', 'POST', {'content-type':'application/json'});
+  const o = JSON.parse(r.responseBody || '{}'); if(!o.success) throw new Error(o.message || 'Failed'); return o;
+}
 
-    <div class="toolbar">
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <input type="text" id="searchRoom" placeholder="Filter by room or ticket..." />
-        <select id="filterStatus">
-          <option value="ALL">All Statuses</option>
-          <option value="Pending">Pending</option>
-          <option value="Dispatched">Dispatched</option>
-          <option value="Resolved">Resolved</option>
-        </select>
-        <button id="refreshBtn" class="btn btn-outline">Refresh</button>
-      </div>
-      <button id="exportCsvBtn" class="btn btn-gold" style="display: none;">⬇ Download Concerns CSV</button>
-    </div>
+/* ---------- auth ---------- */
+$('#lf').onsubmit = async e => {
+  e.preventDefault(); $('#lerr').textContent = '';
+  try { await acc.createEmailPasswordSession($('#u').value.trim(), $('#p').value); await start();
+        if('Notification' in window) Notification.requestPermission(); }
+  catch { $('#lerr').textContent = 'Wrong email or password.'; }
+};
+$('#out').onclick = async () => { await acc.deleteSession('current'); location.reload(); };
 
-    <div class="table-card">
-      <table>
-        <thead>
-          <tr>
-            <th>Ticket</th>
-            <th>Room</th>
-            <th>Phone</th>
-            <th>Concerns & Dept</th>
-            <th>Status</th>
-            <th>SLA</th>
-            <th>Notify Dept (Maintenance / ICT) & Resolve</th>
-          </tr>
-        </thead>
-        <tbody id="ticketsBody"></tbody>
-      </table>
-    </div>
-  </div>
+async function start(){
+  const u = await acc.get(), labels = u.labels || [];
+  isAdmin = labels.includes(C.adminLabel); me = {id:u.$id, name:u.name || u.email, labels};
+  tickets = (await db.listDocuments(DB,C.ticketsCollectionId,[Query.orderDesc('$createdAt'),Query.limit(200)])).documents;
+  if(isAdmin) staff = (await api({action:'list'})).users;
+  if(!localStorage.getItem('seen')){ tickets.forEach(t=>seen.add(t.$id)); localStorage.setItem('seen', JSON.stringify([...seen])); }
+  $('#login').hidden = true; $('#app').hidden = false;
+  $('#who1').textContent = me.name; $('#role1').textContent = isAdmin ? 'Admin' : 'Staff · ' + (labels.filter(l=>l!=='staff').join(', ')||'all');
+  $('#navU').hidden = !isAdmin;
+  $('#ur').innerHTML = ['admin',...new Set(Object.values(DEPARTMENT_MAP).map(d=>d.toLowerCase()))].map(r=>`<option value="${r}">Role: ${r}</option>`).join('');
+  render(); renderUsers(); initMsgs();
+  cl.subscribe([`databases.${DB}.collections.${C.ticketsCollectionId}.documents`,`databases.${DB}.collections.${C.messagesCollectionId}.documents`], onRT);
+}
 
-  <script src="config.js"></script>
-  <script>
-    const { Client, Account, Databases, Functions, Query } = Appwrite;
-    const client = new Client()
-      .setEndpoint(APPWRITE_CONFIG.endpoint)
-      .setProject(APPWRITE_CONFIG.projectId);
-    const account = new Account(client);
-    const databases = new Databases(client);
-    const functions = new Functions(client);
+/* ---------- tickets ---------- */
+const card = t => { const k=norm(t.status), s=ST[k];
+  return `<article class="card" data-id="${t.$id}" style="--c:${s.c}" tabindex="0">
+  <div class="row"><b>Room ${esc(t.roomNumber)}</b>${seen.has(t.$id)?'':'<span class="new">NEW</span>'}<span class="pill">${s.l}</span></div>
+  <div class="tags">${cs(t).map(c=>`<span>${esc(c)}</span>`).join('')||'<span>Comment only</span>'}</div>
+  <div class="muted">${esc(t.ticketId)} · ${fmt(t.reportedAt||t.$createdAt)}${t.resolvedBy?' · '+esc(t.resolvedBy):''}${t.departmentUpdate&&/Progress|Pending/.test(k)?'<br>Why: '+esc(t.departmentUpdate):''}</div></article>`; };
 
-    let currentUser = null;
-    let isAdmin = false;
-    let allTickets = [];
-    let flaggedRooms = new Map();
+function render(){
+  const keys = Object.keys(ST), cnt = k => tickets.filter(t=>norm(t.status)===k).length;
+  $('#chips').innerHTML = ['All',...keys].map(k=>`<button class="chip ${k===filter?'on':''}" data-f="${k}">${k==='All'?'All · '+tickets.length:ST[k].l+' · '+cnt(k)}</button>`).join('');
+  const L = tickets.filter(t => filter==='All' || norm(t.status)===filter);
+  $('#list').innerHTML = L.length ? L.map(card).join('') : '<p class="muted">No requests here yet.</p>';
+  const n = tickets.filter(t=>!seen.has(t.$id)).length;
+  $('#bell').textContent = n; $('#bell').hidden = !n; document.title = (n?`(${n}) `:'') + 'Guest Care Portal';
+}
+$('#chips').onclick = e => { const b=e.target.closest('[data-f]'); if(b){ filter=b.dataset.f; render(); } };
+$('#list').onclick = e => { const c=e.target.closest('.card'); if(c) openT(c.dataset.id); };
+$('#list').onkeydown = e => { if(e.key==='Enter'){ const c=e.target.closest('.card'); if(c) openT(c.dataset.id); } };
 
-    async function checkSession() {
-      try {
-        currentUser = await account.get();
-        const labels = Array.isArray(currentUser.labels) ? currentUser.labels : [];
-        isAdmin = labels.includes(APPWRITE_CONFIG.adminLabel);
+function openT(id){
+  cur = id; markSeen(id); render();
+  const t = tickets.find(x=>x.$id===id); if(!t) return;
+  const k = norm(t.status), s = ST[k], h = J(t.history);
+  const wa = String(t.phoneNumber||'').replace(/\D/g,'');
+  $('#dbody').innerHTML = `
+    <div class="row"><h2 style="flex:1">Room ${esc(t.roomNumber)}</h2><span class="pill" style="--c:${s.c}">${s.l}</span></div>
+    <p class="muted">${esc(t.ticketId)} · ${fmt(t.reportedAt||t.$createdAt)}${k==='Done'&&t.resolutionMinutes?` · resolved in ${t.resolutionMinutes} min`:''}<br>
+      Guest: <a href="tel:${esc(t.phoneNumber)}">${esc(t.phoneNumber)}</a> · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a></p>
+    <p><b>${esc(cs(t).join(', ')||'Comment only')}</b></p><p style="white-space:pre-line">${esc(t.notes)}</p>
+    <h3 style="margin:14px 0 0">Update status</h3>
+    <div class="sts">${Object.entries(ST).map(([key,v])=>`<label style="--c:${v.c}"><input type="radio" name="st" value="${key}" ${key===k?'checked':''}>${v.l}</label>`).join('')}</div>
+    <textarea id="reason" rows="2" placeholder="Reason (required for In progress / Pending)"></textarea>
+    <div class="err" id="serr"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="sv">Save update</button>
+    <button class="btn ghost" id="pr">Print / Save PDF</button><button class="btn ghost" id="cl">Close</button></div>
+    <h3 style="margin:16px 0 0">History</h3>
+    <div class="hist">${h.slice().reverse().map(x=>`<div><b style="color:${ST[norm(x.status)].c}">${ST[norm(x.status)].l}</b> · ${esc(x.by)} · ${fmt(x.at)}${x.reason?'<br>'+esc(x.reason):''}</div>`).join('')||'<span class="muted">No history yet.</span>'}</div>`;
+  $('#sv').onclick = save; $('#cl').onclick = () => $('#dlg').close(); $('#pr').onclick = () => printT(t);
+  if(!$('#dlg').open) $('#dlg').showModal();
+}
+async function save(){
+  const st = document.querySelector('input[name=st]:checked')?.value, reason = $('#reason').value.trim();
+  if(!st) return;
+  if(/Progress|Pending/.test(st) && !reason){ $('#serr').textContent='Please give a reason.'; return; }
+  $('#sv').disabled = true;
+  try{
+    const t = await db.getDocument(DB,C.ticketsCollectionId,cur), h = J(t.history), now = new Date();
+    h.push({status:st,reason,by:me.name,at:now.toISOString()});
+    const d = {status:st, departmentUpdate:reason, resolvedBy:me.name, history:JSON.stringify(h), resolvedAt:'', resolutionMinutes:0};
+    if(st==='Done'){ d.resolvedAt = now.toISOString(); d.resolutionMinutes = Math.max(1, Math.round((now - new Date(t.reportedAt||t.$createdAt))/6e4)); }
+    await db.updateDocument(DB,C.ticketsCollectionId,cur,d);
+    $('#dlg').close();
+  }catch(e){ $('#serr').textContent='Could not save. Try again.'; $('#sv').disabled=false; }
+}
+function printT(t){
+  const k = norm(t.status), s = ST[k];
+  $('#print').innerHTML = `<img src="logo.png" alt="Tiffany Diamond Hotels Limited">
+    <h2>Guest Request Ticket ${esc(t.ticketId)}</h2><span class="ps" style="background:${s.c}">${s.l}</span>
+    <table><tr><td><b>Room</b></td><td>${esc(t.roomNumber)}</td></tr><tr><td><b>Guest phone</b></td><td>${esc(t.phoneNumber)}</td></tr>
+    <tr><td><b>Received</b></td><td>${fmt(t.reportedAt||t.$createdAt)}</td></tr>
+    <tr><td><b>Department</b></td><td>${esc(t.departments)}</td></tr>
+    <tr><td><b>Concerns</b></td><td>${esc(cs(t).join(', '))||'—'}</td></tr>
+    <tr><td><b>Details</b></td><td style="white-space:pre-line">${esc(t.notes)}</td></tr>
+    ${t.departmentUpdate?`<tr><td><b>Reason</b></td><td>${esc(t.departmentUpdate)}</td></tr>`:''}
+    ${k==='Done'&&t.resolutionMinutes?`<tr><td><b>Resolved in</b></td><td>${t.resolutionMinutes} min</td></tr>`:''}</table>
+    <h2>History</h2><table>${J(t.history).map(x=>`<tr><td>${fmt(x.at)}</td><td>${ST[norm(x.status)].l}</td><td>${esc(x.by)}</td><td>${esc(x.reason)}</td></tr>`).join('')}</table>
+    <p style="margin-top:20px;font-size:.8rem">Tiffany Diamond Hotels Limited · The Top and Best in Tanzania</p>`;
+  window.print();
+}
 
-        document.getElementById('loginView').style.display = 'none';
-        document.getElementById('dashboardView').style.display = 'block';
-        document.getElementById('userBar').style.display = 'flex';
-        document.getElementById('userEmail').textContent = currentUser.email;
-        document.getElementById('roleBadge').textContent = isAdmin ? 'ADMIN' : (labels[0] || 'STAFF').toUpperCase();
-        document.getElementById('exportCsvBtn').style.display = isAdmin ? 'inline-block' : 'none';
-        document.getElementById('adminUserPanel').style.display = isAdmin ? 'block' : 'none';
+/* ---------- realtime ---------- */
+function onRT(r){
+  const ev = r.events[0], p = r.payload;
+  if(ev.includes(`.collections.${C.ticketsCollectionId}.`)){
+    const i = tickets.findIndex(t=>t.$id===p.$id);
+    if(ev.endsWith('.create')){ if(i<0){ tickets.unshift(p); const m=`New request – Room ${p.roomNumber}`; toast(m); beep();
+      if('Notification' in window && Notification.permission==='granted') new Notification('Tiffany Guest Care',{body:m}); } }
+    else if(i>=0){ tickets[i]=p; if(p.resolvedBy && p.resolvedBy!==me.name) toast(`${p.resolvedBy}: Room ${p.roomNumber} → ${ST[norm(p.status)].l}`); }
+    render(); if($('#dlg').open && cur===p.$id) openT(cur);
+  } else if(ev.includes(`.collections.${C.messagesCollectionId}.`) && ev.endsWith('.create')){
+    if(p.fromId!==me.id){ toast(`Message from ${p.fromName}`); beep(); if($('#vM').hidden){ $('#mbell').hidden=false; $('#mbell').textContent='•'; } }
+    if(p.staffId===sid) loadThread();
+  }
+}
 
-        await loadTickets();
-      } catch {
-        document.getElementById('loginView').style.display = 'block';
-        document.getElementById('dashboardView').style.display = 'none';
-        document.getElementById('userBar').style.display = 'none';
-        document.getElementById('adminUserPanel').style.display = 'none';
-      }
-    }
+/* ---------- messages (admin <-> staff) ---------- */
+function initMsgs(){
+  if(isAdmin){ $('#who').innerHTML = staff.filter(s=>s.id!==me.id).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join(''); sid = $('#who').value || null; }
+  else { sid = me.id; $('#whoWrap').hidden = true; }
+  $('#who').onchange = () => { sid = $('#who').value; loadThread(); };
+  loadThread();
+}
+async function loadThread(){
+  if(!sid) return;
+  const m = (await db.listDocuments(DB,C.messagesCollectionId,[Query.equal('staffId',[sid]),Query.orderAsc('$createdAt'),Query.limit(200)])).documents;
+  $('#thread').innerHTML = m.map(x=>`<div class="m ${x.fromId===me.id?'me':''}"><small>${esc(x.fromName)} · ${fmt(x.$createdAt)}</small>${esc(x.text)}</div>`).join('') || '<p class="muted">No messages yet.</p>';
+  $('#thread').scrollTop = 1e9;
+  const can = isAdmin || m.some(x=>x.fromId!==me.id);
+  $('#mf').hidden = !can; $('#mnote').textContent = can ? '' : 'Only the admin can start a conversation. You can reply once they write to you.';
+}
+$('#mf').onsubmit = async e => {
+  e.preventDefault(); const text = $('#mt').value.trim(); if(!text||!sid) return; $('#mt').value='';
+  await db.createDocument(DB,C.messagesCollectionId,ID.unique(),{staffId:sid,fromId:me.id,fromName:me.name,text},
+    [Permission.read(Role.user(sid)), Permission.read(Role.label('admin'))]);
+  loadThread();
+};
 
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      document.getElementById('loginError').textContent = '';
-      const email = document.getElementById('loginEmail').value.trim();
-      const pass = document.getElementById('loginPassword').value;
-      try {
-        await account.createEmailPasswordSession(email, pass);
-        await checkSession();
-      } catch (err) {
-        document.getElementById('loginError').textContent = err.message || 'Login failed.';
-      }
-    });
+/* ---------- users (admin) ---------- */
+const renderUsers = () => { $('#utb').innerHTML = staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.email)}</td><td>${esc((s.labels||[]).filter(l=>l!=='staff').join(', '))}</td></tr>`).join(''); };
+$('#uf').onsubmit = async e => {
+  e.preventDefault(); $('#uerr').textContent = '';
+  try{
+    await api({action:'create', name:$('#un').value.trim(), email:$('#ue').value.trim(), password:$('#up').value, role:$('#ur').value});
+    staff = (await api({action:'list'})).users; renderUsers(); initMsgs(); $('#uf').reset(); toast('User created');
+  }catch(x){ $('#uerr').textContent = x.message; }
+};
 
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await account.deleteSession('current');
-      location.reload();
-    });
+/* ---------- tabs ---------- */
+document.querySelector('nav').onclick = e => { const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['vT','vM','vU'].forEach(v=>$('#'+v).hidden = v!==b.dataset.v); if(b.dataset.v==='vM'){ $('#mbell').hidden=true; loadThread(); } };
 
-    document.getElementById('createUserForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!isAdmin) return;
-
-      const btn = document.getElementById('createUserBtn');
-      const statusEl = document.getElementById('createUserStatus');
-      const fnId = APPWRITE_CONFIG.createUserFunctionId || 'manage-users';
-
-      const payload = {
-        name: document.getElementById('newUserName').value.trim(),
-        email: document.getElementById('newUserEmail').value.trim(),
-        password: document.getElementById('newUserPassword').value,
-        role: document.getElementById('newUserRole').value
-      };
-
-      btn.disabled = true;
-      statusEl.style.color = '#334155';
-      statusEl.textContent = 'Creating user and assigning role...';
-
-      try {
-        const execution = await functions.createExecution(
-          fnId,
-          JSON.stringify(payload),
-          false,
-          '/',
-          'POST'
-        );
-
-        let parsed = {};
-        try {
-          parsed = JSON.parse(execution.responseBody || '{}');
-        } catch {
-          parsed = {};
-        }
-
-        if (execution.responseStatusCode >= 400 || parsed.success === false) {
-          throw new Error(parsed.message || `Function failed (${execution.responseStatusCode})`);
-        }
-
-        statusEl.style.color = '#166534';
-        statusEl.textContent = `User "${payload.name}" (${payload.email}) created with role: ${payload.role}`;
-        document.getElementById('createUserForm').reset();
-      } catch (err) {
-        statusEl.style.color = '#B91C1C';
-        statusEl.textContent = `Error: ${err.message}`;
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    function computeRepeatAlerts(docs) {
-      const now = Date.now();
-      const oneDayMs = 24 * 60 * 60 * 1000;
-      const sevenDaysMs = 7 * oneDayMs;
-      const byRoom = new Map();
-
-      docs.forEach(d => {
-        const room = String(d.roomNumber || '').trim();
-        const t = new Date(d.reportedAt).getTime();
-        if (!room || isNaN(t)) return;
-        if (!byRoom.has(room)) byRoom.set(room, []);
-        byRoom.get(room).push({ time: t, concerns: d.concerns || '' });
-      });
-
-      const alerts = new Map();
-      byRoom.forEach((entries, room) => {
-        const last24h = entries.filter(x => now - x.time <= oneDayMs).length;
-        const last7d = entries.filter(x => now - x.time <= sevenDaysMs).length;
-        if (last24h >= 3 || last7d >= 3) {
-          alerts.set(room, { last24h, last7d });
-        }
-      });
-      return alerts;
-    }
-
-    async function loadTickets() {
-      const res = await databases.listDocuments(
-        APPWRITE_CONFIG.databaseId,
-        APPWRITE_CONFIG.ticketsCollectionId,
-        [Query.orderDesc('$createdAt'), Query.limit(200)]
-      );
-      allTickets = res.documents;
-      flaggedRooms = computeRepeatAlerts(allTickets);
-      renderBannerAndStats();
-      renderTable();
-    }
-
-    function renderBannerAndStats() {
-      const total = allTickets.length;
-      const pending = allTickets.filter(t => t.status !== 'Resolved').length;
-      const resolvedDocs = allTickets.filter(t => t.status === 'Resolved' && Number(t.resolutionMinutes) > 0);
-      const avgSla = resolvedDocs.length
-        ? Math.round(resolvedDocs.reduce((acc, d) => acc + Number(d.resolutionMinutes), 0) / resolvedDocs.length)
-        : 0;
-
-      document.getElementById('statTotal').textContent = total;
-      document.getElementById('statPending').textContent = pending;
-      document.getElementById('statAvgSla').textContent = avgSla + 'm';
-      document.getElementById('statAlertRooms').textContent = flaggedRooms.size;
-
-      const banner = document.getElementById('redAlertBanner');
-      const listEl = document.getElementById('redAlertList');
-      if (flaggedRooms.size > 0) {
-        const items = [];
-        flaggedRooms.forEach((counts, room) => {
-          items.push(`<strong>Room ${escapeHtml(room)}</strong> (${counts.last24h} in 24h / ${counts.last7d} in 7d)`);
-        });
-        listEl.innerHTML = items.join(' • ');
-        banner.style.display = 'block';
-      } else {
-        banner.style.display = 'none';
-      }
-    }
-
-    function guessDefaultDept(concernsText) {
-      if (typeof DEPARTMENT_MAP !== 'undefined' && concernsText) {
-        const parts = String(concernsText).split(',').map(s => s.trim());
-        for (const part of parts) {
-          if (DEPARTMENT_MAP[part] === 'ICT') return 'ICT';
-        }
-        for (const part of parts) {
-          if (DEPARTMENT_MAP[part] === 'Maintenance') return 'Maintenance';
-        }
-      }
-      const c = String(concernsText || '').toLowerCase();
-      if (c.includes('internet') || c.includes('wifi') || c.includes('ict')) {
-        return 'ICT';
-      }
-      return 'Maintenance';
-    }
-
-    function stripPrefix(text) {
-      return String(text || '').replace(/^\[(ICT|Maintenance)\]\s*/gi, '').trim();
-    }
-
-    function renderTable() {
-      const q = document.getElementById('searchRoom').value.trim().toLowerCase();
-      const statusFilter = document.getElementById('filterStatus').value;
-      const tbody = document.getElementById('ticketsBody');
-
-      const filtered = allTickets.filter(t => {
-        const matchesStatus = statusFilter === 'ALL' || t.status === statusFilter;
-        const matchesQuery = !q ||
-          String(t.roomNumber).toLowerCase().includes(q) ||
-          String(t.ticketId).toLowerCase().includes(q) ||
-          String(t.concerns).toLowerCase().includes(q);
-        return matchesStatus && matchesQuery;
-      });
-
-      tbody.innerHTML = filtered.map(t => {
-        const roomStr = String(t.roomNumber);
-        const isFlagged = flaggedRooms.has(roomStr);
-        const badgeClass = t.status === 'Resolved' ? 'badge-resolved' : 'badge-pending';
-        const slaText = t.status === 'Resolved' ? `${t.resolutionMinutes || 1} min` : 'Running';
-        const selectedDept = (t.departments === 'ICT' || t.departments === 'Maintenance')
-          ? t.departments
-          : guessDefaultDept(t.concerns);
-        const cleanNote = stripPrefix(t.departmentUpdate || '');
-
-        return `
-          <tr class="${isFlagged ? 'room-red-alert' : ''}">
-            <td><strong>${escapeHtml(t.ticketId)}</strong><br><span style="font-size:11px;color:#64748B;">${escapeHtml((t.reportedAt || '').slice(0, 16).replace('T', ' '))}</span></td>
-            <td>
-              <strong>${escapeHtml(roomStr)}</strong>
-              ${isFlagged ? '<span class="badge badge-alert">RED ALERT</span>' : ''}
-            </td>
-            <td>${escapeHtml(String(t.phoneNumber))}</td>
-            <td>
-              <strong>${escapeHtml(t.concerns)}</strong><br>
-              <span style="font-size:12px;color:#475569;">Dept: ${escapeHtml(selectedDept)}</span><br>
-              <span style="font-size:12px;font-style:italic;color:#64748B;">${escapeHtml(t.notes || '')}</span>
-            </td>
-            <td>
-              <span class="badge ${badgeClass}">${escapeHtml(t.status)}</span>
-              ${t.departmentUpdate ? `<div style="font-size:12px;margin-top:4px;color:#0F172A;"><strong>Dept Note:</strong> ${escapeHtml(t.departmentUpdate)}</div>` : ''}
-            </td>
-            <td>${escapeHtml(slaText)}</td>
-            <td>
-              <select class="dept-select" id="dept-${t.$id}">
-                <option value="Maintenance" ${selectedDept === 'Maintenance' ? 'selected' : ''}>Maintenance</option>
-                <option value="ICT" ${selectedDept === 'ICT' ? 'selected' : ''}>ICT</option>
-              </select>
-              <input type="text" class="dept-input" id="note-${t.$id}" value="${escapeAttr(cleanNote)}" placeholder="Taarifa kwa Maintenance / ICT..." />
-              <div class="action-row">
-                <button class="btn btn-outline" onclick="notifyDept('${t.$id}', false)">Notify Dept</button>
-                <button class="btn btn-wa" onclick="notifyDept('${t.$id}', true)">WhatsApp Dept</button>
-                ${t.status !== 'Resolved' ? `<button class="btn btn-green" onclick="resolveTicket('${t.$id}', '${escapeAttr(t.reportedAt)}')">Resolve</button>` : ''}
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    async function notifyDept(docId, openWhatsApp) {
-      const dept = document.getElementById('dept-' + docId).value;
-      const rawNote = stripPrefix(document.getElementById('note-' + docId).value);
-      const doc = allTickets.find(x => x.$id === docId);
-      const nextStatus = doc && doc.status === 'Pending' ? 'Dispatched' : (doc ? doc.status : 'Dispatched');
-      const formattedNote = rawNote ? `[${dept}] ${rawNote}` : `[${dept}] Notified ${dept} department`;
-
-      await databases.updateDocument(
-        APPWRITE_CONFIG.databaseId,
-        APPWRITE_CONFIG.ticketsCollectionId,
-        docId,
-        {
-          departments: dept,
-          departmentUpdate: formattedNote,
-          status: nextStatus
-        }
-      );
-
-      if (openWhatsApp && doc) {
-        const contacts = APPWRITE_CONFIG.departmentContacts || {};
-        const phone = String(contacts[dept] || '').replace(/\D/g, '');
-        if (!phone) {
-          alert(`Weka namba ya WhatsApp ya ${dept} kwenye config.js (departmentContacts.${dept}).`);
-        } else {
-          const text = encodeURIComponent(
-            `*TIFFANY CONCIERGE — ${dept.toUpperCase()}*\n` +
-            `Ticket: ${doc.ticketId}\n` +
-            `Room: ${doc.roomNumber}\n` +
-            `Guest Phone: ${doc.phoneNumber}\n` +
-            `Concerns: ${doc.concerns}\n` +
-            `Update: ${rawNote || 'Please attend immediately.'}`
-          );
-          window.open(`https://wa.me/${phone}?text=${text}`, '_blank', 'noopener');
-        }
-      }
-
-      await loadTickets();
-    }
-
-    async function resolveTicket(docId, reportedAtIso) {
-      const startMs = new Date(reportedAtIso).getTime();
-      const mins = Math.max(1, Math.round((Date.now() - startMs) / 60000));
-      await databases.updateDocument(
-        APPWRITE_CONFIG.databaseId,
-        APPWRITE_CONFIG.ticketsCollectionId,
-        docId,
-        {
-          status: 'Resolved',
-          resolvedAt: new Date().toISOString(),
-          resolutionMinutes: mins,
-          resolvedBy: currentUser.name || currentUser.email
-        }
-      );
-      await loadTickets();
-    }
-
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      if (!isAdmin) return;
-      const headers = ['Ticket_ID','Room','Phone','Concerns','Departments','Notes','Status','Department_Update','Reported_At','Resolved_At','Resolution_Minutes','Resolved_By'];
-      const rows = allTickets.map(t => [
-        t.ticketId, t.roomNumber, t.phoneNumber, t.concerns, t.departments,
-        t.notes || '', t.status, t.departmentUpdate || '', t.reportedAt || '',
-        t.resolvedAt || '', t.resolutionMinutes || '', t.resolvedBy || ''
-      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
-
-      const csv = [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `tiffany-concerns-${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById('searchRoom').addEventListener('input', renderTable);
-    document.getElementById('filterStatus').addEventListener('change', renderTable);
-    document.getElementById('refreshBtn').addEventListener('click', loadTickets);
-
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-    function escapeAttr(str) {
-      return String(str ?? '').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-    }
-
-    checkSession();
-  </script>
+start().catch(()=>{});   // resume existing session
+</script>
 </body>
 </html>
